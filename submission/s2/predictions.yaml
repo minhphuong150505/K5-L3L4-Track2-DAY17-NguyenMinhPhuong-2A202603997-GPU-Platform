@@ -1,0 +1,21 @@
+n_workers: 4
+w1_route_cost:
+  why: 'W1 là Python thuần và CPU-bound: GIL hạn chế threads; processes có interpreter/GIL
+    riêng; async không tăng tốc vòng lặp tính toán đồng bộ.'
+  threads: 1.0
+  processes: 3.0
+  async: 1.0
+w2_checksum:
+  why: W2 dùng hashlib/OpenSSL trong C; update buffer lớn giải phóng GIL nên threads
+    có thể chạy đồng thời. Processes có overhead tạo process; async không phù hợp
+    CPU đồng bộ.
+  threads: 2.5
+  processes: 2.4
+  async: 1.0
+w3_remote_call:
+  why: W3 là IO-bound, mỗi request chờ server khoảng 60ms. Threads/processes chồng
+    lấp thời gian chờ; async dùng event loop và giới hạn concurrency nên dự kiến ít
+    overhead.
+  threads: 3.5
+  processes: 3.0
+  async: 3.8
