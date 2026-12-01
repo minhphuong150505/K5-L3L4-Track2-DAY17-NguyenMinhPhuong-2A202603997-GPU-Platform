@@ -1,0 +1,11 @@
+{
+  "source": "bench_infer_batch64.json",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "valid": true,
+  "X_gpu_img_s": 6028.533803591887,
+  "batch": 64,
+  "p50_ms": 2.5376779958605766,
+  "p95_ms": 2.653308233129792,
+  "T_cold_s": 0.3128787010209635,
+  "time": 1796141232.1163695
+}
