@@ -26,7 +26,7 @@ from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
 BATCH_SIZE = 16
-INFER_BATCH = 8
+INFER_BATCH = 16
 NUM_WORKERS = 0
 MEAN, STD = (0.491, 0.482, 0.447), (0.247, 0.243, 0.262)
 
@@ -84,4 +84,7 @@ def prepare_for_inference(model, device):
 
 @torch.no_grad()
 def infer_step(model, x):
+    if x.device.type == "cuda":
+        with torch.autocast(device_type="cuda", dtype=torch.float16):
+            return model(x)
     return model(x)
