@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnpilot-remediation
+  labels:
+    app: vulnpilot-remediation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnpilot-remediation
+  template:
+    metadata:
+      labels:
+        app: vulnpilot-remediation
+    spec:
+      containers:
+        - name: inference
+          image: ghcr.io/REPLACE-ME/vulnpilot-remediation:REPLACE-ME
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: "2"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: "14Gi"
+              nvidia.com/gpu: 1
+          startupProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
