@@ -1,19 +1,19 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: vulnpilot-remediation
+  name: vulnpilot-explanation
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: vulnpilot-remediation
+    name: vulnpilot-explanation
   minReplicas: 1
   maxReplicas: 2
   metrics:
     - type: External
       external:
         metric:
-          name: vulnpilot_pending_remediations
+          name: vulnpilot_pending_explanations
         target:
           type: AverageValue
           averageValue: "10"

@@ -1,22 +1,23 @@
+# Manifest thiết kế. Thay image placeholder bằng image serving đã xác minh trước khi triển khai.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: vulnpilot-remediation
+  name: vulnpilot-explanation
   labels:
-    app: vulnpilot-remediation
+    app: vulnpilot-explanation
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: vulnpilot-remediation
+      app: vulnpilot-explanation
   template:
     metadata:
       labels:
-        app: vulnpilot-remediation
+        app: vulnpilot-explanation
     spec:
       containers:
         - name: inference
-          image: ghcr.io/REPLACE-ME/vulnpilot-remediation:REPLACE-ME
+          image: registry.example.com/vulnpilot/explanation:replace-me
           ports:
             - name: http
               containerPort: 8080

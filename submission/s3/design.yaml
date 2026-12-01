@@ -1,15 +1,15 @@
 app:
   name: VulnPilot
-  one_line: Nền tảng quét repository, phân tích lỗ hổng và đề xuất bản vá có kiểm
-    thử cho nhóm phát triển.
+  one_line: Nền tảng quét lockfile npm và PyPI, xếp hạng finding, giải thích kèm
+    nguồn và tạo ticket Jira sau khi Manager duyệt.
 load:
   peak_rps: 4.0
   peak_to_avg: 4.0
   slo_p95_ms: 2000
-  assumption_why: 'GIẢ ĐỊNH THIẾT KẾ, không phải telemetry: mô hình tải ban đầu cho
-    100 developer; peak 4.0 request/s, peak/average 4.0x và 2.0 giờ peak/ngày. Cần
-    thay bằng webhook/request logs, số repository hoạt động và workload profile thực
-    tế.'
+  assumption_why: 'GIẢ ĐỊNH THIẾT KẾ: quy mô tăng từ 1 lên 100 người dùng, peak
+    4.0 request/s, peak/average 4.0x và 2.0 giờ peak/ngày. Tỷ lệ 0.75 scan job
+    và 0.25 explanation job trên mỗi API request là hệ số quy đổi tải. Cần kiểm
+    chứng bằng log API, lịch quét và số job thực tế.'
 tiers:
 - name: VulnPilot API Gateway
   kind: Deployment
@@ -28,7 +28,7 @@ tiers:
   replicas_peak: 1
   in_flight: 0.2
   cold_start_headroom_requests: 12.0
-- name: VulnPilot Static Analysis Workers
+- name: VulnPilot Dependency Scan Workers
   kind: Deployment
   bound: cpu
   load_share: 0.75
@@ -45,7 +45,7 @@ tiers:
   replicas_peak: 4
   in_flight: 24.0
   cold_start_headroom_requests: 30.0
-- name: VulnPilot LLM Remediation Inference
+- name: VulnPilot LLM Explanation Inference
   kind: Deployment
   bound: gpu
   load_share: 0.25
@@ -73,24 +73,21 @@ cost:
   gpu_hour_usd: 0.35
   gpu_hours_per_day_min: 24
   gpu_hours_per_day_peak: 26.0
-  usd_per_1k_requests: 0.084259
+  usd_per_1k_requests: 0.105324
 failure_modes:
-- what: Hàng đợi static analysis tăng nhanh khi nhiều repository được push cùng lúc.
+- what: Hàng đợi quét dependency tăng nhanh khi nhiều lịch quét đến hạn cùng lúc.
   detect: queue_depth, oldest_job_age, scan_duration_p95, worker_ready và queue_dead_letter_total.
   respond: Scale CPU workers theo queue depth/age, giới hạn concurrency theo repository,
     ưu tiên job theo SLA và chuyển job lỗi sang dead-letter queue.
-- what: LLM remediation bị OOM hoặc context vượt giới hạn khi diff/repository quá
-    lớn.
+- what: LLM giải thích finding bị OOM hoặc vượt giới hạn context khi bằng chứng
+    đầu vào quá dài.
   detect: GPU memory utilization, CUDA OOM count, prompt_tokens, request_timeout và
     inference_p95.
-  respond: Chunk code theo module, giới hạn context/concurrency, quantize model hoặc
+  respond: Giới hạn số bằng chứng, context và concurrency, quantize model hoặc
     retry bằng model nhỏ hơn.
-- what: Git provider trả 403/429 hoặc webhook được gửi lặp.
-  detect: Git API status code, webhook retry count, idempotency conflict và checkout_failure_rate.
-  respond: Exponential backoff có jitter, idempotency key, credential refresh và dead-letter
-    queue.
-- what: Bản vá AI đề xuất làm test/CI thất bại hoặc tạo regression.
-  detect: patch_validation_failure, unit_test_failure, post-fix scan findings và rollback
-    count.
-  respond: Không merge tự động; chạy test trong sandbox, yêu cầu developer approval
-    và rollback patch khi CI fail.
+- what: GitHub chặn đọc lockfile do thiếu quyền hoặc chạm giới hạn API.
+  detect: Tỷ lệ HTTP 403/429, quota còn lại và số job quét bị retry.
+  respond: Tôn trọng Retry-After, backoff có jitter và báo Admin nếu thiếu quyền đọc.
+- what: Jira đã tạo ticket nhưng worker bị timeout trước khi lưu ticket key.
+  detect: Số lần retry Jira và finding đã duyệt còn thiếu ticket key.
+  respond: Đối soát theo mã finding trước khi thử lại và lưu ticket key sau khi đối soát.

@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: vulnpilot-remediation
+  name: vulnpilot-explanation
 spec:
   type: ClusterIP
   selector:
-    app: vulnpilot-remediation
+    app: vulnpilot-explanation
   ports:
     - name: http
       port: 8080
