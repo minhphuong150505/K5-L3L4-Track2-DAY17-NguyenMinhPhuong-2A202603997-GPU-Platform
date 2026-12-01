@@ -1,0 +1,36 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 1.24942304904107,
+    "2": 0.6652466990053654,
+    "4": 0.3703569989884272,
+    "8": 0.29867978201946244
+  },
+  "time": 1796141268.4421277,
+  "fingerprint": {
+    "python": "3.11.16",
+    "os": "Linux 7.0.0-43-generic",
+    "machine": "x86_64",
+    "cpu_count": 20,
+    "node_hash": "941d5c995ee6",
+    "time": 1796141268.4421873,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "driver": "595.99.02",
+      "memory": "16311 MiB",
+      "uuid_hash": "5ecb51fc38ae"
+    },
+    "torch": "2.9.1+cu130",
+    "torch_cuda": "13.0",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "capability": [
+      12,
+      0
+    ],
+    "cudnn": 91300,
+    "mps_available": false
+  }
+}
